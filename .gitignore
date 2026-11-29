@@ -1,0 +1,4 @@
+# Zig build output
+arc
+.zig-cache/
+zig-out/
