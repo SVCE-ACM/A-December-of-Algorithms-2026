@@ -1,0 +1,14 @@
+Input:
+III
+Actual Output:
+3 3
+
+Input:
+LVIII
+Actual Output:
+58 13
+
+Input:
+MCMXCIV
+Actual Output:
+1994 23
