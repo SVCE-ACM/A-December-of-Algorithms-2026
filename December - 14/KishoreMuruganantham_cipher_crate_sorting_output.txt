@@ -1,0 +1,17 @@
+Input:
+6
+eat tea tan ate nat bat
+Actual Output:
+3 3
+
+Input:
+1
+a
+Actual Output:
+1 1
+
+Input:
+5
+ab ba abc cab bca
+Actual Output:
+2 3

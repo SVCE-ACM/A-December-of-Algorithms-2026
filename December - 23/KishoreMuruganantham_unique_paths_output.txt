@@ -1,0 +1,22 @@
+Input:
+3 4
+1 0 0 0
+0 0 0 0
+0 0 2 -1
+Actual Output:
+2
+
+Input:
+3 4
+1 0 0 0
+0 0 0 0
+0 0 0 2
+Actual Output:
+4
+
+Input:
+2 2
+0 1
+2 0
+Actual Output:
+0

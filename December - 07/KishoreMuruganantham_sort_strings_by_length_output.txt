@@ -1,0 +1,11 @@
+Input:
+4
+GeeksforGeeks I from am
+Actual Output:
+I am from GeeksforGeeks
+
+Input:
+4
+You are beautiful looking
+Actual Output:
+You are looking beautiful
