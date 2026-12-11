@@ -1,0 +1,9 @@
+Input:
+Madam
+Actual Output:
+true
+
+Input:
+Hello World
+Actual Output:
+false
