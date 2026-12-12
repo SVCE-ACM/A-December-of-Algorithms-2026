@@ -1,0 +1,9 @@
+Input:
+38
+Actual Output:
+2
+
+Input:
+999
+Actual Output:
+9
