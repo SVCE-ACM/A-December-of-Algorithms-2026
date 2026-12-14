@@ -1,0 +1,45 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int compare_chars(const void *a, const void *b) {
+    char x = *(const char *)a;
+    char y = *(const char *)b;
+    return (x > y) - (x < y);
+}
+
+int compare_signatures(const void *a, const void *b) {
+    return strcmp((const char *)a, (const char *)b);
+}
+
+int main() {
+    int n;
+    char signatures[10000][101];
+
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%100s", signatures[i]);
+        qsort(signatures[i], strlen(signatures[i]), sizeof(char), compare_chars);
+    }
+
+    qsort(signatures, n, sizeof(signatures[0]), compare_signatures);
+
+    int groups = 0;
+    int largest = 0;
+    int current_size = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (i == 0 || strcmp(signatures[i], signatures[i - 1]) != 0) {
+            groups++;
+            current_size = 1;
+        } else {
+            current_size++;
+        }
+
+        if (current_size > largest)
+            largest = current_size;
+    }
+
+    printf("%d %d", groups, largest);
+    return 0;
+}
