@@ -1,0 +1,89 @@
+#include <stdio.h>
+
+#define MAX_N 100000
+#define MAX_M 200000
+
+int head[MAX_N];
+int edge_to[MAX_M];
+int next_edge[MAX_M];
+int indegree[MAX_N];
+int min_heap[MAX_N];
+int heap_size = 0;
+
+void heap_push(int value) {
+    int index = heap_size++;
+    while (index > 0) {
+        int parent = (index - 1) / 2;
+        if (min_heap[parent] <= value)
+            break;
+        min_heap[index] = min_heap[parent];
+        index = parent;
+    }
+    min_heap[index] = value;
+}
+
+int heap_pop() {
+    int minimum = min_heap[0];
+    int value = min_heap[--heap_size];
+
+    if (heap_size > 0) {
+        int index = 0;
+        while (index * 2 + 1 < heap_size) {
+            int child = index * 2 + 1;
+            if (child + 1 < heap_size && min_heap[child + 1] < min_heap[child])
+                child++;
+            if (min_heap[child] >= value)
+                break;
+            min_heap[index] = min_heap[child];
+            index = child;
+        }
+        min_heap[index] = value;
+    }
+
+    return minimum;
+}
+
+int main() {
+    int n, m;
+    int order[MAX_N];
+
+    scanf("%d%d", &n, &m);
+    for (int i = 0; i < n; i++)
+        head[i] = -1;
+
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        scanf("%d%d", &a, &b);
+        edge_to[i] = b;
+        next_edge[i] = head[a];
+        head[a] = i;
+        indegree[b]++;
+    }
+
+    for (int i = 0; i < n; i++) {
+        if (indegree[i] == 0)
+            heap_push(i);
+    }
+
+    int count = 0;
+    while (heap_size > 0) {
+        int module = heap_pop();
+        order[count++] = module;
+
+        for (int edge = head[module]; edge != -1; edge = next_edge[edge]) {
+            int dependent = edge_to[edge];
+            indegree[dependent]--;
+            if (indegree[dependent] == 0)
+                heap_push(dependent);
+        }
+    }
+
+    if (count != n) {
+        printf("-1");
+    } else {
+        for (int i = 0; i < n; i++)
+            printf("%s%d", i == 0 ? "" : " ", order[i]);
+    }
+
+    return 0;
+}
