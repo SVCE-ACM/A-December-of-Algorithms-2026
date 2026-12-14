@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include <stdint.h>
+
+#define TABLE_SIZE (1 << 19)
+#define TABLE_MASK (TABLE_SIZE - 1)
+
+uint64_t keys[TABLE_SIZE];
+long long frequencies[TABLE_SIZE];
+unsigned char occupied[TABLE_SIZE];
+
+int find_slot(long long key) {
+    uint64_t value = (uint64_t)key;
+    value ^= value >> 30;
+    value *= 0xbf58476d1ce4e5b9ULL;
+    value ^= value >> 27;
+    value *= 0x94d049bb133111ebULL;
+    value ^= value >> 31;
+
+    int index = (int)(value & TABLE_MASK);
+    while (occupied[index] && keys[index] != (uint64_t)key)
+        index = (index + 1) & TABLE_MASK;
+    return index;
+}
+
+long long get_frequency(long long key) {
+    int index = find_slot(key);
+    return occupied[index] ? frequencies[index] : 0;
+}
+
+void add_prefix(long long key) {
+    int index = find_slot(key);
+    if (!occupied[index]) {
+        occupied[index] = 1;
+        keys[index] = (uint64_t)key;
+        frequencies[index] = 0;
+    }
+    frequencies[index]++;
+}
+
+int main() {
+    int n;
+    long long target;
+    long long prefix_sum = 0;
+    long long interval_count = 0;
+
+    scanf("%d%lld", &n, &target);
+    add_prefix(0);
+
+    for (int i = 0; i < n; i++) {
+        int change;
+        scanf("%d", &change);
+        prefix_sum += change;
+        interval_count += get_frequency(prefix_sum - target);
+        add_prefix(prefix_sum);
+    }
+
+    printf("%lld", interval_count);
+    return 0;
+}
