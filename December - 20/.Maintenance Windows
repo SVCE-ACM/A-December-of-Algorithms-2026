@@ -1,0 +1,50 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_N 100000
+
+typedef struct {
+    int left;
+    int right;
+} Interval;
+
+int compare_intervals(const void *a, const void *b) {
+    const Interval *first = (const Interval *)a;
+    const Interval *second = (const Interval *)b;
+
+    if (first->left != second->left)
+        return (first->left > second->left) - (first->left < second->left);
+    return (first->right > second->right) - (first->right < second->right);
+}
+
+int main() {
+    int n;
+    Interval intervals[MAX_N];
+
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d%d", &intervals[i].left, &intervals[i].right);
+
+    qsort(intervals, n, sizeof(Interval), compare_intervals);
+
+    int merged_count = 1;
+    int current_left = intervals[0].left;
+    int current_right = intervals[0].right;
+    long long covered_hours = 0;
+
+    for (int i = 1; i < n; i++) {
+        if (intervals[i].left <= current_right) {
+            if (intervals[i].right > current_right)
+                current_right = intervals[i].right;
+        } else {
+            covered_hours += (long long)current_right - current_left + 1;
+            merged_count++;
+            current_left = intervals[i].left;
+            current_right = intervals[i].right;
+        }
+    }
+
+    covered_hours += (long long)current_right - current_left + 1;
+    printf("%d %lld", merged_count, covered_hours);
+    return 0;
+}
