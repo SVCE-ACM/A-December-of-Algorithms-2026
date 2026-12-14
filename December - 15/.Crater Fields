@@ -1,0 +1,56 @@
+#include <stdio.h>
+
+int main() {
+    int m, n;
+    int grid[300][300];
+    int queue[90000];
+    int dr[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
+    int fields = 0;
+    int largest = 0;
+
+    scanf("%d%d", &m, &n);
+    for (int r = 0; r < m; r++)
+        for (int c = 0; c < n; c++)
+            scanf("%d", &grid[r][c]);
+
+    for (int r = 0; r < m; r++) {
+        for (int c = 0; c < n; c++) {
+            if (grid[r][c] == 0)
+                continue;
+
+            fields++;
+            int head = 0;
+            int tail = 0;
+            int area = 0;
+
+            queue[tail++] = r * n + c;
+            grid[r][c] = 0;
+
+            while (head < tail) {
+                int cell = queue[head++];
+                int row = cell / n;
+                int col = cell % n;
+                area++;
+
+                for (int direction = 0; direction < 4; direction++) {
+                    int next_row = row + dr[direction];
+                    int next_col = col + dc[direction];
+
+                    if (next_row >= 0 && next_row < m &&
+                        next_col >= 0 && next_col < n &&
+                        grid[next_row][next_col] == 1) {
+                        grid[next_row][next_col] = 0;
+                        queue[tail++] = next_row * n + next_col;
+                    }
+                }
+            }
+
+            if (area > largest)
+                largest = area;
+        }
+    }
+
+    printf("%d %d", fields, largest);
+    return 0;
+}
