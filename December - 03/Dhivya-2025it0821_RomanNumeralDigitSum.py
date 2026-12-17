@@ -1,0 +1,4 @@
+import sys
+s=sys.stdin.readline().strip(); v={'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}
+num=sum(-v[c] if i+1<len(s) and v[c]<v[s[i+1]] else v[c] for i,c in enumerate(s))
+print(num,sum(map(int,str(num))))
