@@ -1,0 +1,57 @@
+import sys
+
+
+def maximum_lower_median(values, window_size):
+    n = len(values)
+    coordinates = sorted(set(values))
+    ranks = {value: index for index, value in enumerate(coordinates)}
+    tree = [0] * (len(coordinates) + 1)
+
+    def add(index, delta):
+        index += 1
+        while index < len(tree):
+            tree[index] += delta
+            index += index & -index
+
+    def kth(order):
+        index = 0
+        bit = 1 << (len(tree).bit_length() - 1)
+        while bit:
+            next_index = index + bit
+            if next_index < len(tree) and tree[next_index] < order:
+                index = next_index
+                order -= tree[index]
+            bit >>= 1
+        return coordinates[index]
+
+    for value in values[:window_size]:
+        add(ranks[value], 1)
+
+    median_order = (window_size + 1) // 2
+    best_median = kth(median_order)
+    best_start = 0
+
+    for start in range(1, n - window_size + 1):
+        add(ranks[values[start - 1]], -1)
+        add(ranks[values[start + window_size - 1]], 1)
+        median = kth(median_order)
+        if median > best_median:
+            best_median = median
+            best_start = start
+
+    return best_median, best_start
+
+
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    if not data:
+        return
+
+    n, window_size = data[0], data[1]
+    values = data[2 : 2 + n]
+    median, start = maximum_lower_median(values, window_size)
+    print(median, start)
+
+
+if __name__ == "__main__":
+    main()
