@@ -1,0 +1,157 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_DICTIONARY 5000
+#define MAX_WORDS (MAX_DICTIONARY + 1)
+#define MAX_LENGTH 10
+#define MOD 1000000007
+#define MAX_ENTRIES (MAX_WORDS * MAX_LENGTH)
+#define MAX_STATES (MAX_WORDS * (MAX_LENGTH + 1))
+
+struct PatternEntry {
+    char pattern[MAX_LENGTH + 1];
+    int word;
+    int position;
+};
+
+static char words[MAX_WORDS][MAX_LENGTH + 1];
+static struct PatternEntry entries[MAX_ENTRIES];
+static int bucket_for[MAX_WORDS][MAX_LENGTH];
+static int bucket_start[MAX_ENTRIES];
+static int bucket_end[MAX_ENTRIES];
+static int distance_to[MAX_STATES];
+static int queue[MAX_STATES];
+static int ways[MAX_STATES];
+
+static int compare_entries(const void *left, const void *right) {
+    const struct PatternEntry *a = left;
+    const struct PatternEntry *b = right;
+    return strcmp(a->pattern, b->pattern);
+}
+
+int main(void) {
+    char start[MAX_LENGTH + 1];
+    char target[MAX_LENGTH + 1];
+    int dictionary_size;
+    int word_count = 0;
+    int target_word = -1;
+    int start_word = -1;
+    int start_is_dictionary;
+
+    if (scanf("%10s %10s", start, target) != 2 || scanf("%d", &dictionary_size) != 1)
+        return 0;
+
+    for (int i = 0; i < dictionary_size; i++) {
+        char code[MAX_LENGTH + 1];
+        if (scanf("%10s", code) != 1)
+            return 0;
+        if (strcmp(code, target) == 0)
+            target_word = word_count;
+        if (strcmp(code, start) == 0)
+            start_word = word_count;
+        strcpy(words[word_count++], code);
+    }
+
+    if (target_word < 0) {
+        puts("-1 0");
+        return 0;
+    }
+
+    start_is_dictionary = start_word >= 0;
+    if (start_word < 0) {
+        start_word = word_count;
+        strcpy(words[word_count++], start);
+    }
+
+    int entry_count = 0;
+    for (int word = 0; word < word_count; word++) {
+        for (int position = 0; position < (int)strlen(words[word]); position++) {
+            struct PatternEntry *entry = &entries[entry_count++];
+            strcpy(entry->pattern, words[word]);
+            entry->pattern[position] = '*';
+            entry->word = word;
+            entry->position = position;
+        }
+    }
+
+    qsort(entries, (size_t)entry_count, sizeof(entries[0]), compare_entries);
+
+    int bucket_count = 0;
+    for (int first = 0; first < entry_count;) {
+        int after = first + 1;
+        while (after < entry_count &&
+               strcmp(entries[first].pattern, entries[after].pattern) == 0)
+            after++;
+
+        bucket_start[bucket_count] = first;
+        bucket_end[bucket_count] = after;
+        for (int i = first; i < after; i++)
+            bucket_for[entries[i].word][entries[i].position] = bucket_count;
+
+        bucket_count++;
+        first = after;
+    }
+
+    for (int i = 0; i < word_count * (MAX_LENGTH + 1); i++) {
+        distance_to[i] = -1;
+        ways[i] = 0;
+    }
+
+    int head = 0;
+    int tail = 0;
+    int start_state = start_word * (MAX_LENGTH + 1) + MAX_LENGTH;
+    distance_to[start_state] = 0;
+    ways[start_state] = 1;
+    queue[tail++] = start_state;
+
+    while (head < tail) {
+        int state = queue[head++];
+        int word = state / (MAX_LENGTH + 1);
+        int previous_position = state % (MAX_LENGTH + 1);
+
+        for (int position = 0; position < (int)strlen(words[word]); position++) {
+            if (position == previous_position)
+                continue;
+
+            int bucket = bucket_for[word][position];
+            for (int i = bucket_start[bucket]; i < bucket_end[bucket]; i++) {
+                int next_word = entries[i].word;
+                if (next_word == word ||
+                    (!start_is_dictionary && next_word == start_word))
+                    continue;
+
+                int next_state = next_word * (MAX_LENGTH + 1) + position;
+                int next_distance = distance_to[state] + 1;
+                if (distance_to[next_state] < 0) {
+                    distance_to[next_state] = next_distance;
+                    ways[next_state] = ways[state];
+                    queue[tail++] = next_state;
+                } else if (distance_to[next_state] == next_distance) {
+                    ways[next_state] = (ways[next_state] + ways[state]) % MOD;
+                }
+            }
+        }
+    }
+
+    int shortest = -1;
+    int sequence_count = 0;
+    for (int position = 0; position < MAX_LENGTH; position++) {
+        int state = target_word * (MAX_LENGTH + 1) + position;
+        if (distance_to[state] < 0)
+            continue;
+        if (shortest < 0 || distance_to[state] < shortest) {
+            shortest = distance_to[state];
+            sequence_count = ways[state];
+        } else if (distance_to[state] == shortest) {
+            sequence_count = (sequence_count + ways[state]) % MOD;
+        }
+    }
+
+    if (shortest < 0)
+        puts("-1 0");
+    else
+        printf("%d %d\n", shortest, sequence_count);
+
+    return 0;
+}
