@@ -1,0 +1,52 @@
+#include <stdio.h>
+
+#define MAX_CUTS 100
+#define MAX_POINTS (MAX_CUTS + 2)
+
+int main(void) {
+    int length;
+    int cut_count;
+    int position[MAX_POINTS];
+    long long dp[MAX_POINTS][MAX_POINTS] = {{0}};
+
+    if (scanf("%d %d", &length, &cut_count) != 2)
+        return 0;
+
+    position[0] = 0;
+    for (int i = 1; i <= cut_count; i++) {
+        if (scanf("%d", &position[i]) != 1)
+            return 0;
+    }
+    position[cut_count + 1] = length;
+
+    for (int i = 1; i <= cut_count; i++) {
+        int value = position[i];
+        int j = i - 1;
+        while (j >= 0 && position[j] > value) {
+            position[j + 1] = position[j];
+            j--;
+        }
+        position[j + 1] = value;
+    }
+
+    int point_count = cut_count + 2;
+    for (int gap = 2; gap < point_count; gap++) {
+        for (int left = 0; left + gap < point_count; left++) {
+            int right = left + gap;
+            long long segment_length = position[right] - position[left];
+            long long segment_cost = segment_length * segment_length;
+            long long best = -1;
+
+            for (int first_cut = left + 1; first_cut < right; first_cut++) {
+                long long cost = dp[left][first_cut] + dp[first_cut][right]
+                    + segment_cost;
+                if (best == -1 || cost < best)
+                    best = cost;
+            }
+            dp[left][right] = best;
+        }
+    }
+
+    printf("%lld\n", dp[0][point_count - 1]);
+    return 0;
+}
