@@ -1,0 +1,38 @@
+import sys
+def maximum_checkpoint_rectangle(heights, widths, checkpoint):
+    n = len(heights)
+    left = [-1] * n
+    right = [n] * n
+    stack = []
+    for i, height in enumerate(heights):
+        while stack and heights[stack[-1]] >= height:
+            stack.pop()
+        if stack:
+            left[i] = stack[-1]
+        stack.append(i)
+    stack.clear()
+    for i in range(n - 1, -1, -1):
+        while stack and heights[stack[-1]] >= heights[i]:
+            stack.pop()
+        if stack:
+            right[i] = stack[-1]
+        stack.append(i)
+    prefix_widths = [0] * (n + 1)
+    for i, width in enumerate(widths):
+        prefix_widths[i + 1] = prefix_widths[i] + width
+    best = 0
+    for i, height in enumerate(heights):
+        if left[i] < checkpoint < right[i]:
+            span_width = prefix_widths[right[i]] - prefix_widths[left[i] + 1]
+            best = max(best, height * span_width)
+    return best
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    if not data:
+        return
+    n, checkpoint = data[0], data[1]
+    heights = data[2 : 2 + n]
+    widths = data[2 + n : 2 + 2 * n]
+    print(maximum_checkpoint_rectangle(heights, widths, checkpoint))
+if __name__ == "__main__":
+    main()

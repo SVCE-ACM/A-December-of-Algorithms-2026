@@ -1,0 +1,105 @@
+#include <stdio.h>
+
+#define MAX_ROWS 200
+#define MAX_COLUMNS 200
+#define MAX_CELLS (MAX_ROWS * MAX_COLUMNS)
+
+struct Cell {
+    int level;
+    int row;
+    int column;
+};
+
+static struct Cell min_heap[MAX_CELLS];
+static int heap_size;
+
+static void heap_push(struct Cell cell) {
+    int index = heap_size++;
+    while (index > 0) {
+        int parent = (index - 1) / 2;
+        if (min_heap[parent].level <= cell.level)
+            break;
+        min_heap[index] = min_heap[parent];
+        index = parent;
+    }
+    min_heap[index] = cell;
+}
+
+static struct Cell heap_pop(void) {
+    struct Cell minimum = min_heap[0];
+    struct Cell last = min_heap[--heap_size];
+    int index = 0;
+
+    while (index * 2 + 1 < heap_size) {
+        int child = index * 2 + 1;
+        if (child + 1 < heap_size &&
+            min_heap[child + 1].level < min_heap[child].level)
+            child++;
+        if (last.level <= min_heap[child].level)
+            break;
+        min_heap[index] = min_heap[child];
+        index = child;
+    }
+    if (heap_size > 0)
+        min_heap[index] = last;
+    return minimum;
+}
+
+int main(void) {
+    int rows, columns;
+    int height[MAX_ROWS][MAX_COLUMNS];
+    unsigned char visited[MAX_ROWS][MAX_COLUMNS] = {{0}};
+    const int row_change[] = {-1, 1, 0, 0};
+    const int column_change[] = {0, 0, -1, 1};
+    long long trapped_volume = 0;
+
+    if (scanf("%d %d", &rows, &columns) != 2)
+        return 0;
+
+    for (int row = 0; row < rows; row++) {
+        for (int column = 0; column < columns; column++) {
+            if (scanf("%d", &height[row][column]) != 1)
+                return 0;
+        }
+    }
+
+    for (int row = 0; row < rows; row++) {
+        for (int column = 0; column < columns; column++) {
+            if (row == 0 || row == rows - 1 ||
+                column == 0 || column == columns - 1) {
+                struct Cell boundary = {height[row][column], row, column};
+                heap_push(boundary);
+                visited[row][column] = 1;
+            }
+        }
+    }
+
+    while (heap_size > 0) {
+        struct Cell current = heap_pop();
+        for (int direction = 0; direction < 4; direction++) {
+            int next_row = current.row + row_change[direction];
+            int next_column = current.column + column_change[direction];
+
+            if (next_row < 0 || next_row >= rows ||
+                next_column < 0 || next_column >= columns ||
+                visited[next_row][next_column])
+                continue;
+
+            visited[next_row][next_column] = 1;
+            if (height[next_row][next_column] < current.level)
+                trapped_volume += current.level - height[next_row][next_column];
+
+            struct Cell next = {
+                height[next_row][next_column] > current.level
+                    ? height[next_row][next_column]
+                    : current.level,
+                next_row,
+                next_column
+            };
+            heap_push(next);
+        }
+    }
+
+    printf("%lld\n", trapped_volume);
+    return 0;
+}

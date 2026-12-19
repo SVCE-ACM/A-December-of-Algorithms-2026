@@ -1,0 +1,69 @@
+#include <limits.h>
+#include <stdio.h>
+
+#define MAX_LENGTH 1000
+
+int main(void) {
+    int nums1[MAX_LENGTH];
+    int nums2[MAX_LENGTH];
+    int m, n;
+
+    if (scanf("%d %d", &m, &n) != 2)
+        return 0;
+
+    for (int i = 0; i < m; i++) {
+        if (scanf("%d", &nums1[i]) != 1)
+            return 0;
+    }
+    for (int i = 0; i < n; i++) {
+        if (scanf("%d", &nums2[i]) != 1)
+            return 0;
+    }
+
+    int *a = nums1;
+    int *b = nums2;
+    int length_a = m;
+    int length_b = n;
+    if (length_a > length_b) {
+        int *temp_array = a;
+        int temp_length = length_a;
+        a = b;
+        b = temp_array;
+        length_a = length_b;
+        length_b = temp_length;
+    }
+
+    int total_left = (length_a + length_b + 1) / 2;
+    int low = 0;
+    int high = length_a;
+
+    while (low <= high) {
+        int partition_a = low + (high - low) / 2;
+        int partition_b = total_left - partition_a;
+
+        int left_a = partition_a == 0 ? INT_MIN : a[partition_a - 1];
+        int right_a = partition_a == length_a ? INT_MAX : a[partition_a];
+        int left_b = partition_b == 0 ? INT_MIN : b[partition_b - 1];
+        int right_b = partition_b == length_b ? INT_MAX : b[partition_b];
+
+        if (left_a <= right_b && left_b <= right_a) {
+            double median;
+            if ((length_a + length_b) % 2 == 1) {
+                median = left_a > left_b ? left_a : left_b;
+            } else {
+                int left_max = left_a > left_b ? left_a : left_b;
+                int right_min = right_a < right_b ? right_a : right_b;
+                median = ((double)left_max + right_min) / 2.0;
+            }
+            printf("%.5f\n", median);
+            return 0;
+        }
+
+        if (left_a > right_b)
+            high = partition_a - 1;
+        else
+            low = partition_a + 1;
+    }
+
+    return 0;
+}

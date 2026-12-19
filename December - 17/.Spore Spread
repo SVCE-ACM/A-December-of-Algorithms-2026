@@ -1,0 +1,51 @@
+#include <stdio.h>
+
+int main() {
+    int m, n;
+    int grid[300][300];
+    int queue[90000];
+    int dr[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
+    int head = 0;
+    int tail = 0;
+    int healthy = 0;
+    int minutes = 0;
+
+    scanf("%d%d", &m, &n);
+    for (int r = 0; r < m; r++) {
+        for (int c = 0; c < n; c++) {
+            scanf("%d", &grid[r][c]);
+            if (grid[r][c] == 1)
+                healthy++;
+            else if (grid[r][c] == 2)
+                queue[tail++] = r * n + c;
+        }
+    }
+
+    while (healthy > 0 && head < tail) {
+        int layer_end = tail;
+        minutes++;
+
+        while (head < layer_end) {
+            int cell = queue[head++];
+            int row = cell / n;
+            int col = cell % n;
+
+            for (int direction = 0; direction < 4; direction++) {
+                int next_row = row + dr[direction];
+                int next_col = col + dc[direction];
+
+                if (next_row >= 0 && next_row < m &&
+                    next_col >= 0 && next_col < n &&
+                    grid[next_row][next_col] == 1) {
+                    grid[next_row][next_col] = 2;
+                    healthy--;
+                    queue[tail++] = next_row * n + next_col;
+                }
+            }
+        }
+    }
+
+    printf("%d", healthy == 0 ? minutes : -1);
+    return 0;
+}

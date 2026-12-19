@@ -1,0 +1,40 @@
+#include <stdio.h>
+
+#define MOD 1000000007LL
+#define INF 1000000000
+#define MAX_TARGET 10000
+
+int main() {
+    int n, target;
+    int capacities[12];
+    int min_cells[MAX_TARGET + 1];
+    long long ways[MAX_TARGET + 1] = {0};
+
+    scanf("%d%d", &n, &target);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &capacities[i]);
+
+    for (int amount = 0; amount <= target; amount++)
+        min_cells[amount] = INF;
+
+    min_cells[0] = 0;
+    ways[0] = 1;
+
+    for (int i = 0; i < n; i++) {
+        int capacity = capacities[i];
+        for (int amount = capacity; amount <= target; amount++) {
+            ways[amount] = (ways[amount] + ways[amount - capacity]) % MOD;
+
+            if (min_cells[amount - capacity] != INF &&
+                min_cells[amount - capacity] + 1 < min_cells[amount])
+                min_cells[amount] = min_cells[amount - capacity] + 1;
+        }
+    }
+
+    if (min_cells[target] == INF)
+        printf("-1 0");
+    else
+        printf("%d %lld", min_cells[target], ways[target]);
+
+    return 0;
+}

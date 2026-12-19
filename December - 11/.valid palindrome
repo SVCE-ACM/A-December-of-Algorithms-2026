@@ -1,0 +1,28 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main() {
+    char s[200001];
+    int l = 0, r;
+
+    fgets(s, sizeof(s), stdin);
+    r = strlen(s) - 1;
+
+    while (l < r) {
+        if (!isalnum((unsigned char)s[l])) l++;
+        else if (!isalnum((unsigned char)s[r])) r--;
+        else if (tolower((unsigned char)s[l]) !=
+                 tolower((unsigned char)s[r])) {
+            printf("false");
+            return 0;
+        } else {
+            l++;
+            r--;
+        }
+    }
+
+    printf("true");
+    return 0;
+}

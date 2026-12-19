@@ -1,0 +1,44 @@
+#include <stdio.h>
+
+#define MOD 1000000007LL
+#define MAX_N 2000
+
+int main() {
+    int n;
+    int readings[MAX_N];
+    int length[MAX_N];
+    long long count[MAX_N];
+    int longest = 0;
+    long long total_count = 0;
+
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &readings[i]);
+
+    for (int i = 0; i < n; i++) {
+        length[i] = 1;
+        count[i] = 1;
+
+        for (int j = 0; j < i; j++) {
+            if (readings[j] < readings[i]) {
+                int candidate_length = length[j] + 1;
+                if (candidate_length > length[i]) {
+                    length[i] = candidate_length;
+                    count[i] = count[j];
+                } else if (candidate_length == length[i]) {
+                    count[i] = (count[i] + count[j]) % MOD;
+                }
+            }
+        }
+
+        if (length[i] > longest) {
+            longest = length[i];
+            total_count = count[i];
+        } else if (length[i] == longest) {
+            total_count = (total_count + count[i]) % MOD;
+        }
+    }
+
+    printf("%d %lld", longest, total_count);
+    return 0;
+}
