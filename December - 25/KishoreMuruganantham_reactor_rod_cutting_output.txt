@@ -1,0 +1,16 @@
+Input:
+7 2
+2 4
+Actual Output:
+65
+
+Input:
+5 1
+1
+Actual Output:
+25
+
+Input:
+10 0
+Actual Output:
+0
