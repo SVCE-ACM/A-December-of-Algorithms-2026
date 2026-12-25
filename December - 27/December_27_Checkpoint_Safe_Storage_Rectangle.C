@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -8,48 +9,79 @@ int main(void)
 
     long long *h = malloc((size_t)n * sizeof(long long));
     long long *w = malloc((size_t)n * sizeof(long long));
-    if (!h || !w) return 1;
+    long long *prefix = malloc((size_t)(n + 1) * sizeof(long long));
 
-    for (int i = 0; i < n; i++) scanf("%lld", &h[i]);
-    for (int i = 0; i < n; i++) scanf("%lld", &w[i]);
+    int *left = malloc((size_t)n * sizeof(int));
+    int *right = malloc((size_t)n * sizeof(int));
+    int *stack = malloc((size_t)n * sizeof(int));
 
-    int left = p, right = p;
-    long long minHeight = h[p];
-    long long width = w[p];
-    long long best = minHeight * width;
+    if (!h || !w || !prefix || !left || !right || !stack)
+        return 1;
 
-    while (left > 0 || right < n - 1)
+    for (int i = 0; i < n; i++)
+        scanf("%lld", &h[i]);
+
+    for (int i = 0; i < n; i++)
+        scanf("%lld", &w[i]);
+
+    // Build prefix sums of widths
+    prefix[0] = 0;
+
+    for (int i = 0; i < n; i++)
+        prefix[i + 1] = prefix[i] + w[i];
+
+    int top = -1;
+
+    // Find nearest strictly smaller bar on the left
+    for (int i = 0; i < n; i++)
     {
-        if (left == 0)
-        {
-            right++;
-            if (h[right] < minHeight) minHeight = h[right];
-            width += w[right];
-        }
-        else if (right == n - 1)
-        {
-            left--;
-            if (h[left] < minHeight) minHeight = h[left];
-            width += w[left];
-        }
-        else if (h[left - 1] >= h[right + 1])
-        {
-            left--;
-            if (h[left] < minHeight) minHeight = h[left];
-            width += w[left];
-        }
-        else
-        {
-            right++;
-            if (h[right] < minHeight) minHeight = h[right];
-            width += w[right];
-        }
+        while (top >= 0 && h[stack[top]] >= h[i])
+            top--;
 
-        long long area = minHeight * width;
-        if (area > best) best = area;
+        left[i] = (top == -1) ? 0 : stack[top] + 1;
+
+        stack[++top] = i;
+    }
+
+    top = -1;
+
+    // Find nearest strictly smaller bar on the right
+    for (int i = n - 1; i >= 0; i--)
+    {
+        while (top >= 0 && h[stack[top]] >= h[i])
+            top--;
+
+        right[i] = (top == -1) ? n - 1 : stack[top] - 1;
+
+        stack[++top] = i;
+    }
+
+    long long best = 0;
+
+    // Consider rectangles whose minimum-height bar is i
+    for (int i = 0; i < n; i++)
+    {
+        // The rectangle must contain checkpoint P
+        if (left[i] <= p && p <= right[i])
+        {
+            long long width =
+                prefix[right[i] + 1] - prefix[left[i]];
+
+            long long area = h[i] * width;
+
+            if (area > best)
+                best = area;
+        }
     }
 
     printf("%lld\n", best);
-    free(h); free(w);
+
+    free(h);
+    free(w);
+    free(prefix);
+    free(left);
+    free(right);
+    free(stack);
+
     return 0;
 }
