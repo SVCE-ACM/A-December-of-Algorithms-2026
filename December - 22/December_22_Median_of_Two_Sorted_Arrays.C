@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <limits.h>
 
@@ -7,41 +8,54 @@ int main(void)
     scanf("%d %d", &m, &n);
 
     int a[1000], b[1000];
-    for (int i = 0; i < m; i++) scanf("%d", &a[i]);
-    for (int i = 0; i < n; i++) scanf("%d", &b[i]);
 
-    if (m > n)
+    for (int i = 0; i < m; i++)
+        scanf("%d", &a[i]);
+
+    for (int i = 0; i < n; i++)
+        scanf("%d", &b[i]);
+
+    // Use the shorter array for binary search
+    int *A = a;
+    int *B = b;
+
+    int sizeA = m;
+    int sizeB = n;
+
+    if (sizeA > sizeB)
     {
-        int *tmp = a; (void)tmp;
-        /* Use the shorter array as the binary-search array by swapping copies. */
-        int c[1000];
-        for (int i = 0; i < m; i++) c[i] = a[i];
-        for (int i = 0; i < n; i++) a[i] = b[i];
-        for (int i = 0; i < m; i++) b[i] = c[i];
-        int t = m; m = n; n = t;
+        int *temp = A;
+        A = B;
+        B = temp;
+
+        int t = sizeA;
+        sizeA = sizeB;
+        sizeB = t;
     }
 
-    int low = 0, high = m;
+    int low = 0, high = sizeA;
     double median = 0.0;
 
     while (low <= high)
     {
         int i = (low + high) / 2;
-        int j = (m + n + 1) / 2 - i;
+        int j = (sizeA + sizeB + 1) / 2 - i;
 
-        int leftA = (i == 0) ? INT_MIN : a[i - 1];
-        int rightA = (i == m) ? INT_MAX : a[i];
-        int leftB = (j == 0) ? INT_MIN : b[j - 1];
-        int rightB = (j == n) ? INT_MAX : b[j];
+        int leftA = (i == 0) ? INT_MIN : A[i - 1];
+        int rightA = (i == sizeA) ? INT_MAX : A[i];
+
+        int leftB = (j == 0) ? INT_MIN : B[j - 1];
+        int rightB = (j == sizeB) ? INT_MAX : B[j];
 
         if (leftA <= rightB && leftB <= rightA)
         {
-            if ((m + n) % 2)
+            if ((sizeA + sizeB) % 2)
                 median = (leftA > leftB) ? leftA : leftB;
             else
             {
                 int x = (leftA > leftB) ? leftA : leftB;
                 int y = (rightA < rightB) ? rightA : rightB;
+
                 median = ((double)x + (double)y) / 2.0;
             }
             break;
@@ -53,5 +67,7 @@ int main(void)
     }
 
     printf("%.5f\n", median);
+
     return 0;
 }
+```
