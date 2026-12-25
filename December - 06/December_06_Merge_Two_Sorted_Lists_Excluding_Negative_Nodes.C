@@ -9,8 +9,13 @@ typedef struct Node {
 Node *buildList(int count) {
     Node *head = NULL, *tail = NULL;
     for (int i = 0; i < count; i++) {
-        Node *node = (Node *)malloc(sizeof(Node));
-        scanf("%d", &node->val);
+    Node *node = malloc(sizeof(Node));
+
+if (node == NULL) {
+    return head;
+}
+
+scanf("%d", &node->val);
         node->next = NULL;
         if (!head) head = tail = node;
         else { tail->next = node; tail = node; }
