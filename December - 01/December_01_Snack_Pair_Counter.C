@@ -1,11 +1,19 @@
+
 #include <stdio.h>
 
 int main(void)
 {
-    int n = 5;
-    int points[5] = {3, 1, 2, 4, 2};
-    int target = 5;
-    int count = 0;
+    int n, target, count = 0;
+    int points[1000];
+
+    scanf("%d", &n);
+
+    for (int i = 0; i < n; i++)
+    {
+        scanf("%d", &points[i]);
+    }
+
+    scanf("%d", &target);
 
     for (int i = 0; i < n; i++)
     {
