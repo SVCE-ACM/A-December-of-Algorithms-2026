@@ -1,0 +1,27 @@
+Input:
+hit cog
+6
+hot
+dot
+dog
+lot
+log
+cog
+Actual Output:
+4 2
+
+Input:
+aaa bba
+2
+baa
+bba
+Actual Output:
+2 1
+
+Input:
+aa cc
+2
+ba
+cc
+Actual Output:
+-1 0
