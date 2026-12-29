@@ -1,0 +1,17 @@
+Input:
+aab
+2
+Actual Output:
+2 1
+
+Input:
+abab
+3
+Actual Output:
+2 2
+
+Input:
+aba
+2
+Actual Output:
+3 1
