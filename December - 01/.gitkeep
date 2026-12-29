@@ -1,0 +1,9 @@
+n=int(input())
+l=list(map(int,input().split()))
+target=int(input())
+count=0
+for j in range(len(l)):
+    for k in range(j+2,len(l)):
+        if l[j]+l[k]==target:
+            count+=1
+print(count)

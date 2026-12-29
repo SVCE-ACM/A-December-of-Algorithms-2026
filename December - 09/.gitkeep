@@ -1,0 +1,19 @@
+n, x = map(int, input().split())
+l1 = list(map(int, input().split()))
+
+min_len = n + 1
+
+for j in range(n):
+  curr_sum = 0
+  for k in range(j, n):
+    curr_sum += l1[k]
+    if curr_sum > x:
+      length = k - j + 1
+      if length < min_len:
+        min_len = length
+      break  
+
+if min_len <= n:
+  print(min_len)
+else:
+  print(0)

@@ -1,0 +1,9 @@
+n,m=map(int,input())
+l1=list(map(int,input().split))
+l2=list(map(int,input().split()))
+l3=[]
+for k in l1:
+    if k in l2:
+       l3.append(k)   
+
+print(l3)

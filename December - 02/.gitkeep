@@ -1,0 +1,7 @@
+n1,n2,t=map(int,input().split())
+l1=list(map(int,input().split()))
+l2=list(map(int,input().split()))
+l3=list(set(l1)|set(l2))
+l3.sort()
+print(l3[t-1])
+

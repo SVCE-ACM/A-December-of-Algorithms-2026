@@ -1,0 +1,3 @@
+str1=input().split()
+str1.sort(key=len)
+print(" ".join(str1))

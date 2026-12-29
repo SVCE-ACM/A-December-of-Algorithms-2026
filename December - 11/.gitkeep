@@ -1,0 +1,12 @@
+pw=input()
+x="".join(pw)
+pass1=""
+for i in x:
+    if i.isalpha():
+       pass1+=i
+
+pass2=pass1[::-1]
+if pass2==pass1:
+    print(True)
+else:
+    print(False)

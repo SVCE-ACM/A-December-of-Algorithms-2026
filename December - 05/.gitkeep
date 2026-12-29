@@ -1,0 +1,13 @@
+n,t,d=map(int,input().split())
+l1=list(map(int,input().split()))
+found=False
+for j in range(n):
+    for i in range(j):
+        if j-i>=d and l1[i]+l1[j]==t:
+            print(i,j)
+            found=True
+            break
+    if found:
+        break
+if not found:
+    print(-1,-1)

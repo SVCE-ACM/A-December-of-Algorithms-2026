@@ -1,0 +1,19 @@
+n=int(input())
+l1=list(map(int,input().split()))
+i=0
+while i<len(l1)-1 and l1[i]<l1[i+1]:
+    i+=1
+
+if i==0 or i==n-1:
+    print(False)
+else:
+    while i<len(l1)-1 and l1[i]>l1[i+1]:
+        i+=1
+
+    if i==n-1:
+        print(False)
+    else:
+        while i<len(l1)-1 and l1[i]<l1[i+1]:
+           i+=1
+
+    print(i==n-1)
