@@ -1,75 +1,70 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 
-void coinChange(const vector<int>&coins, vector<int>&res, int amt)
+const long long MOD = 1'000'000'007;
+
+void coinChange(const vector<int>& coins,
+                vector<long long>& res,
+                int amt)
 {
-	vector<vector<int>> dp(coins.size(),vector<int>(amt+1,0));
-	
-	//fil first column
-	for(int i = 0 ; i<coins.size() ; i++)
-		dp[i][0] = 1;
-	
-	//fill first row
-	for(int j = 1 ; j<=amt ; j++)
-		dp[0][j] = j%coins[0]==0 ? 1 : 0;
-		
-	//filling remaining;
-	for(int i = 1 ; i<coins.size() ; i++)
-	{
-	
-		for(int j = 1 ; j<=amt ; j++)
-		{
-			if(j<coins[i])
-				dp[i][j]=dp[i-1][j];
-			else
-				{
-					int inc = dp[i-1][j];
-					int exc = dp[i][j-coins[i]];
-					dp[i][j] = inc+exc;
-				}
-		}
-	}
-		
-	res[1] = dp[coins.size() - 1][amt];
-	
-	//Calculating the minimum number of coins
-	//filling first column
-	for(int i=0 ; i<coins.size() ; i++)
-		dp[i][0] = 0;
-	
-	//filling first row
-	for(int j = 1 ;j <= amt ; j++)
-		dp[0][j] = j%coins[0]==0 ? j/coins[0] : amt+1;
-	
-	//filling remaining
-	for(int i = 1 ; i<coins.size() ; i++ )
-	{
-		for(int j = 0 ; j<=amt ; j++)
-		{
-			if(j<coins[i])
-				dp[i][j] = dp[i-1][j];
-			else
-				dp[i][j] = min(dp[i-1][j],1+dp[i][j-coins[i]]);
-		}
-	}
-	
-	res[0] = dp[coins.size() - 1][amt];
-	if(res[0]==amt+1)
-		res[0] = -1;
-	
+    int n = coins.size();
+    vector<vector<long long>> dp(n, vector<long long>(amt + 1, 0));
+
+    // Count the number of combinations.
+    for (int i = 0; i < n; i++)
+        dp[i][0] = 1;
+
+    for (int j = 1; j <= amt; j++)
+        dp[0][j] = (j % coins[0] == 0) ? 1 : 0;
+
+    for (int i = 1; i < n; i++)
+    {
+        for (int j = 1; j <= amt; j++)
+        {
+            if (j < coins[i])
+                dp[i][j] = dp[i - 1][j];
+            else
+                dp[i][j] = (dp[i - 1][j] + dp[i][j - coins[i]]) % MOD;
+        }
+    }
+
+    res[1] = dp[n - 1][amt];
+
+    // Find the minimum number of coins.
+    for (int i = 0; i < n; i++)
+        dp[i][0] = 0;
+
+    for (int j = 1; j <= amt; j++)
+        dp[0][j] = (j % coins[0] == 0) ? j / coins[0] : amt + 1;
+
+    for (int i = 1; i < n; i++)
+    {
+        for (int j = 0; j <= amt; j++)
+        {
+            if (j < coins[i])
+                dp[i][j] = dp[i - 1][j];
+            else
+                dp[i][j] = min(dp[i - 1][j], 1 + dp[i][j - coins[i]]);
+        }
+    }
+
+    res[0] = dp[n - 1][amt];
+    if (res[0] == amt + 1)
+        res[0] = -1;
 }
 
-int main(){
-	int n,temp,t;
-	cin>>n>>t;
-	
-	vector<int> coins;
-	vector<int> res(2);
-	for(int i = 0 ; i<n ; i++)
-	{
-		cin>>temp;
-		coins.push_back(temp);
-	}
-	coinChange(coins,res,t);
-	cout<<res[0]<<' '<<res[1];
+int main()
+{
+    int n, target;
+    cin >> n >> target;
+
+    vector<int> coins(n);
+    for (int i = 0; i < n; i++)
+        cin >> coins[i];
+
+    vector<long long> res(2);
+    coinChange(coins, res, target);
+
+    cout << res[0] << ' ' << res[1];
+    return 0;
 }
